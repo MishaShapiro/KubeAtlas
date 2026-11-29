@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>KubeAtlas · Kubernetes и DevOps интерактивно</title>
+    <meta name="description" content="Интерактивный тренажёр по Kubernetes и DevOps для уровня Middle: карта кластера, симулятор запросов, YAML, команды, roadmap." />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0a0f1c" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <script>
+      try {
+        var t = localStorage.getItem('ka:theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

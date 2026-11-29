@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "skills": {
+    "vercel-composition-patterns": {
+      "source": "fcakyon/claude-codex-settings",
+      "ref": "main",
+      "commit": "1dba753258d4101beb200e771a62a80b0763d928",
+      "sourceType": "github",
+      "skillPath": "plugins/react-skills/skills/composition-patterns/SKILL.md",
+      "computedHash": "8c66ca09dc6e9d8d19265d6698df7ef3db0e238233b6cfe59c4f5bd339d6c6e9"
+    },
+    "vercel-react-best-practices": {
+      "source": "fcakyon/claude-codex-settings",
+      "ref": "main",
+      "commit": "1dba753258d4101beb200e771a62a80b0763d928",
+      "sourceType": "github",
+      "skillPath": "plugins/react-skills/skills/react-best-practices/SKILL.md",
+      "computedHash": "eaccc6a4ff60d9bc635654a8e8f1ea8061858fef9839d202d1c8a4eb15c76380"
+    },
+    "vercel-react-native-skills": {
+      "source": "fcakyon/claude-codex-settings",
+      "ref": "main",
+      "commit": "1dba753258d4101beb200e771a62a80b0763d928",
+      "sourceType": "github",
+      "skillPath": "plugins/react-skills/skills/react-native-skills/SKILL.md",
+      "computedHash": "e22af63f32575de262eaca2aa3b864f7c421d2d81c79e63c49b919cab9136029"
+    },
+    "vercel-react-view-transitions": {
+      "source": "fcakyon/claude-codex-settings",
+      "ref": "main",
+      "commit": "1dba753258d4101beb200e771a62a80b0763d928",
+      "sourceType": "github",
+      "skillPath": "plugins/react-skills/skills/react-view-transitions/SKILL.md",
+      "computedHash": "7374ba1b7410517ba29b89d8d48496f148dafd6f4832cf973eedf00ddc1a5017"
+    },
+    "web-design-guidelines": {
+      "source": "fcakyon/claude-codex-settings",
+      "ref": "main",
+      "commit": "1dba753258d4101beb200e771a62a80b0763d928",
+      "sourceType": "github",
+      "skillPath": "plugins/react-skills/skills/web-design-guidelines/SKILL.md",
+      "computedHash": "5f3fa8966fc63b4bac4e6a10d41a0461dba479e938032f5d6d6089b7e26886b0"
+    }
+  }
+}

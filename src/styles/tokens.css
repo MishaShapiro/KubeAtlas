@@ -1,0 +1,118 @@
+/* Дизайн-токены. Тёмная тема — по умолчанию. */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0a0f1c;
+  --bg-soft: #0d1324;
+  --panel: #111a2e;
+  --panel-2: #16213a;
+  --panel-3: #1c2947;
+  --line: #22304f;
+  --line-strong: #2f4170;
+  --text: #e6ecfb;
+  --text-soft: #b5c1dd;
+  --muted: #8392b4;
+  --faint: #5d6b8c;
+  --accent: #5b8cff;
+  --accent-strong: #7aa2ff;
+  --accent-bg: rgb(91 140 255 / 0.14);
+  --ok: #34d399;
+  --ok-bg: rgb(52 211 153 / 0.13);
+  --warn: #fbbf24;
+  --warn-bg: rgb(251 191 36 / 0.13);
+  --danger: #f87171;
+  --danger-bg: rgb(248 113 113 / 0.13);
+  --info: #38bdf8;
+  --info-bg: rgb(56 189 248 / 0.12);
+  --tip: #a78bfa;
+  --tip-bg: rgb(167 139 250 / 0.13);
+
+  --code-bg: #0b1222;
+  --code-line: #1a2540;
+  --tok-key: #7dd3fc;
+  --tok-str: #a5e3a0;
+  --tok-num: #f9b97a;
+  --tok-com: #5f6f93;
+  --tok-kw: #c4a5ff;
+  --tok-flag: #f7a8c8;
+  --tok-var: #fcd581;
+  --tok-punct: #8ea0c6;
+
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -12px rgb(0 0 0 / 0.6);
+
+  /* Цвета разделов */
+  --sec-arch: #5b8cff;
+  --sec-workloads: #34d399;
+  --sec-net: #38bdf8;
+  --sec-storage: #f59e0b;
+  --sec-config: #a78bfa;
+  --sec-sched: #2dd4bf;
+  --sec-security: #f87171;
+  --sec-scaling: #fb923c;
+  --sec-obs: #e879f9;
+  --sec-delivery: #60a5fa;
+  --sec-trouble: #facc15;
+  --sec-docker: #1d9bf0;
+  --sec-linux: #fde047;
+  --sec-cicd: #4ade80;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f6f8fc;
+  --bg-soft: #eef2f9;
+  --panel: #ffffff;
+  --panel-2: #f3f6fc;
+  --panel-3: #e8eef9;
+  --line: #dbe3f1;
+  --line-strong: #c3cfe6;
+  --text: #0f1a33;
+  --text-soft: #33415f;
+  --muted: #5d6b8a;
+  --faint: #8794b0;
+  --accent: #2f62e0;
+  --accent-strong: #1f4fc4;
+  --accent-bg: rgb(47 98 224 / 0.1);
+  --ok: #059669;
+  --ok-bg: rgb(5 150 105 / 0.1);
+  --warn: #b45309;
+  --warn-bg: rgb(217 119 6 / 0.12);
+  --danger: #dc2626;
+  --danger-bg: rgb(220 38 38 / 0.09);
+  --info: #0369a1;
+  --info-bg: rgb(3 105 161 / 0.09);
+  --tip: #6d28d9;
+  --tip-bg: rgb(109 40 217 / 0.09);
+
+  --code-bg: #0f1729;
+  --code-line: #1d2944;
+
+  --shadow: 0 1px 2px rgb(15 26 51 / 0.06), 0 10px 30px -14px rgb(15 26 51 / 0.25);
+
+  --sec-arch: #2f62e0;
+  --sec-workloads: #059669;
+  --sec-net: #0284c7;
+  --sec-storage: #d97706;
+  --sec-config: #7c3aed;
+  --sec-sched: #0d9488;
+  --sec-security: #dc2626;
+  --sec-scaling: #ea580c;
+  --sec-obs: #c026d3;
+  --sec-delivery: #2563eb;
+  --sec-trouble: #ca8a04;
+  --sec-docker: #0b7bd1;
+  --sec-linux: #a16207;
+  --sec-cicd: #16a34a;
+}
+
+:root {
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', Consolas, monospace;
+  --radius-s: 6px;
+  --radius: 10px;
+  --radius-l: 16px;
+  --topbar-h: 56px;
+  --sidebar-w: 272px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}

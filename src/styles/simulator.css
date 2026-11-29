@@ -1,0 +1,571 @@
+.sim-head {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.sim-controls {
+  position: sticky;
+  top: calc(var(--topbar-h) + 8px);
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-l);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+}
+.sim-buttons {
+  display: flex;
+  gap: 6px;
+}
+.sim-play {
+  min-width: 104px;
+  justify-content: center;
+}
+.sim-progress {
+  flex: 1;
+  min-width: 180px;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.sim-progress b {
+  color: var(--text);
+}
+.sim-speed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.sim-speed select {
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background-color: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+}
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--panel-3);
+}
+.seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.seg-btn[aria-pressed='true'] {
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+}
+
+.sim-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 18px;
+  align-items: start;
+}
+.sim-main {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Сцена */
+.sim-stage {
+  border-radius: var(--radius-l);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0) 0 0 / 24px 24px,
+    var(--bg-soft);
+}
+.sim-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sim-actor rect {
+  fill: var(--panel);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  transition:
+    stroke 0.3s ease,
+    fill 0.3s ease;
+}
+.sim-actor {
+  --k: var(--muted);
+  opacity: 0.55;
+  transition: opacity 0.3s ease;
+}
+.sim-actor.is-seen {
+  opacity: 0.9;
+}
+.sim-actor.is-active {
+  opacity: 1;
+}
+.sim-actor.is-active rect {
+  stroke: var(--k);
+  stroke-width: 2.5;
+  fill: color-mix(in srgb, var(--k) 16%, var(--panel));
+}
+.sim-actor.kind-client {
+  --k: var(--sec-cicd);
+}
+.sim-actor.kind-control {
+  --k: var(--sec-arch);
+}
+.sim-actor.kind-store {
+  --k: var(--sec-storage);
+}
+.sim-actor.kind-node {
+  --k: var(--sec-workloads);
+}
+.sim-actor.kind-runtime {
+  --k: var(--sec-docker);
+}
+.sim-actor.kind-net {
+  --k: var(--sec-net);
+}
+.sim-actor.kind-external {
+  --k: var(--sec-obs);
+}
+.sim-actor.kind-tool {
+  --k: var(--sec-config);
+}
+.sim-actor rect {
+  stroke: color-mix(in srgb, var(--k) 45%, var(--line-strong));
+}
+.sim-actor-label {
+  fill: var(--text);
+  font-size: 18px;
+  font-weight: 650;
+  font-family: var(--font-sans);
+}
+.sim-actor-sub {
+  fill: var(--muted);
+  font-size: 13.5px;
+  font-family: var(--font-sans);
+}
+.sim-actor-link {
+  cursor: pointer;
+}
+.sim-actor-link:hover .sim-actor rect,
+.sim-actor-link:focus-visible .sim-actor rect {
+  stroke: var(--k);
+  stroke-width: 2.5;
+}
+.sim-actor-link:focus-visible {
+  outline: none;
+}
+
+.sim-past {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+}
+.sim-arrowhead {
+  fill: var(--muted);
+}
+.sim-edge {
+  --e: var(--accent);
+}
+.sim-edge line {
+  stroke: var(--e);
+  stroke-width: 2.2;
+  animation: sim-draw 0.35s var(--ease-out);
+}
+.sim-edge.kind-response {
+  --e: var(--ok);
+}
+.sim-edge.kind-watch {
+  --e: var(--tip);
+}
+.sim-edge.kind-watch line {
+  stroke-dasharray: 7 6;
+}
+.sim-edge.kind-error {
+  --e: var(--danger);
+}
+@keyframes sim-draw {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Пакет: анимируем transform на <g> между CSS-переменными */
+.sim-packet {
+  --p: var(--accent);
+  animation: sim-travel var(--dur) var(--ease-in-out) both;
+}
+.sim-packet rect {
+  fill: var(--p);
+  filter: drop-shadow(0 4px 14px color-mix(in srgb, var(--p) 60%, transparent));
+}
+.sim-packet text {
+  fill: #fff;
+  font-size: 14px;
+  font-weight: 650;
+  font-family: var(--font-mono);
+}
+.sim-packet.kind-response {
+  --p: #059669;
+}
+.sim-packet.kind-watch {
+  --p: #7c3aed;
+}
+.sim-packet.kind-error {
+  --p: #dc2626;
+}
+.sim-packet.kind-request {
+  --p: #2f62e0;
+}
+@keyframes sim-travel {
+  from {
+    transform: translate(var(--x1), var(--y1));
+  }
+  to {
+    transform: translate(var(--x2), var(--y2));
+  }
+}
+.sim-pulse rect {
+  fill: none;
+  stroke: var(--warn);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sim-pulse 1.4s ease-out infinite;
+}
+@keyframes sim-pulse {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+}
+
+.sim-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.sim-caption strong {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.sim-kind {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent-strong);
+  background: var(--accent-bg);
+}
+.sim-kind.kind-response {
+  color: var(--ok);
+  background: var(--ok-bg);
+}
+.sim-kind.kind-watch {
+  color: var(--tip);
+  background: var(--tip-bg);
+}
+.sim-kind.kind-internal {
+  color: var(--warn);
+  background: var(--warn-bg);
+}
+.sim-kind.kind-error {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+/* Sequence */
+.sim-seq {
+  overflow: auto;
+  max-height: 640px;
+  border-radius: var(--radius-l);
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+  overscroll-behavior: contain;
+}
+.sim-seq-svg {
+  display: block;
+}
+.seq-actor rect {
+  fill: var(--panel);
+  stroke: var(--line-strong);
+}
+.seq-actor text {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-sans);
+}
+.seq-life {
+  stroke: var(--line-strong);
+  stroke-dasharray: 4 5;
+}
+.seq-row {
+  cursor: pointer;
+  --e: var(--accent);
+}
+.seq-row.kind-response {
+  --e: var(--ok);
+}
+.seq-row.kind-watch {
+  --e: var(--tip);
+}
+.seq-row.kind-internal {
+  --e: var(--warn);
+}
+.seq-hit {
+  fill: transparent;
+}
+.seq-row:hover .seq-hit {
+  fill: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+.seq-row.is-current .seq-hit {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.seq-line {
+  fill: none;
+  stroke: var(--e);
+  stroke-width: 1.8;
+}
+.seq-row.kind-watch .seq-line {
+  stroke-dasharray: 6 5;
+}
+.seq-label {
+  fill: var(--text-soft);
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+}
+.seq-num {
+  fill: var(--faint);
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font-sans);
+}
+.seq-row.is-future {
+  opacity: 0.28;
+}
+.seq-row.is-current .seq-label {
+  fill: var(--text);
+  font-weight: 700;
+}
+.seq-row.is-current .seq-line {
+  stroke-width: 2.6;
+}
+
+/* Список шагов */
+.sim-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 6px;
+}
+.sim-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  text-align: left;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.sim-step:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+.sim-step.is-past {
+  color: var(--text-soft);
+}
+.sim-step.is-current {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--text);
+}
+.sim-step-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--panel-3);
+  font-size: 11px;
+  font-weight: 700;
+}
+.sim-step.is-past .sim-step-num {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.sim-step.is-current .sim-step-num {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Инспектор */
+.sim-inspector {
+  position: sticky;
+  top: calc(var(--topbar-h) + 84px);
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  max-height: calc(100dvh - var(--topbar-h) - 100px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ins-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ins-title {
+  font-size: 19px;
+}
+.ins-route {
+  margin-top: -6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent-strong);
+}
+.ins-text {
+  color: var(--text-soft);
+  font-size: 14.5px;
+}
+.ins-fields {
+  display: grid;
+  gap: 8px;
+}
+.ins-fields dl {
+  margin: 0;
+  display: grid;
+  gap: 1px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--line);
+}
+.ins-field {
+  display: grid;
+  grid-template-columns: minmax(90px, 0.8fr) 1.4fr;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--panel-2);
+  font-size: 13px;
+}
+.ins-field dt {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.ins-field dd {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+.ins-note {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.sim-hint {
+  margin-top: 14px;
+  font-size: 12.5px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.sim-takeaways {
+  margin-top: 28px;
+  padding: 22px;
+  display: grid;
+  gap: 14px;
+}
+.sim-takeaways h2 {
+  font-size: 20px;
+}
+.sim-takeaways .btn {
+  justify-self: start;
+  white-space: normal;
+  height: auto;
+  min-height: 36px;
+  padding: 6px 14px;
+}
+
+@media (max-width: 1200px) {
+  .sim-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sim-inspector {
+    position: static;
+    max-height: none;
+  }
+}
+@media (max-width: 640px) {
+  .sim-controls {
+    position: static;
+  }
+  .sim-buttons .btn-icon:first-child {
+    display: none;
+  }
+}
+
+.sim-main,
+.sim-inspector,
+.ins-fields {
+  grid-template-columns: minmax(0, 1fr);
+}
