@@ -54,7 +54,12 @@ const scheduling: TopicBody = {
     { cmd: 'kubectl cordon worker-2 && kubectl uncordon worker-2', desc: 'Запретить/разрешить новые Pod на ноде.' },
   ] }],
   pitfalls: [{ title: 'Все реплики на одной ноде', severity: 'critical', symptom: 'Отказ одной ноды кладёт сервис.', diagnose: ['kubectl get pods -l app=api -o wide'], fix: 'Добавить topologySpreadConstraints по hostname и zone или podAntiAffinity, плюс PDB.' }],
-  checklist: ['Различать nodeSelector, affinity, taints.', 'Объяснить required vs preferred.', 'Разнести реплики по зонам.', 'Выделить ноды под специальную нагрузку.'],
+  checklist: [
+    'Как управлять тем, на какой ноде запустится Pod?',
+    'Что такое taints и tolerations?',
+    'Чем nodeSelector отличается от nodeAffinity?',
+    'Как разнести реплики приложения по разным нодам и зонам?',
+  ],
   docs: [{ title: 'Assigning Pods to Nodes', url: 'https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/' }, { title: 'Topology Spread Constraints', url: 'https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/' }],
   related: ['scheduler', 'pdb-ha', 'autoscaling'],
 }
@@ -113,7 +118,13 @@ roleRef:
     { cmd: 'kubectl get rolebindings,clusterrolebindings -A -o wide | grep deployer', desc: 'Где выданы права.' },
   ] }],
   pitfalls: [{ title: 'Forbidden у приложения', severity: 'warn', symptom: '`User "system:serviceaccount:prod:default" cannot list pods`.', diagnose: ['kubectl get pod api -o jsonpath={.spec.serviceAccountName}', 'kubectl auth can-i list pods --as=system:serviceaccount:prod:default -n prod'], fix: 'Создать отдельный SA, Role с минимальными правами и RoleBinding; указать `serviceAccountName` в Pod.' }],
-  checklist: ['Объяснить Role/ClusterRole/Binding.', 'Выдать минимальные права CI.', 'Проверять права через `auth can-i`.', 'Назвать опасные права.', 'Использовать короткоживущие токены.'],
+  checklist: [
+    'Что такое RBAC в Kubernetes?',
+    'Чем Role отличается от ClusterRole, а RoleBinding — от ClusterRoleBinding?',
+    'Что такое ServiceAccount и зачем он Pod-у?',
+    'Как выдать CI-пайплайну минимальные права для деплоя?',
+    'Чем RBAC отличается от ABAC?',
+  ],
   docs: [{ title: 'RBAC Authorization', url: 'https://kubernetes.io/docs/reference/access-authn-authz/rbac/' }, { title: 'RBAC good practices', url: 'https://kubernetes.io/docs/concepts/security/rbac-good-practices/' }],
   related: ['api-server', 'pod-security', 'configmap-secret', 'ci-pipeline'],
 }
@@ -155,7 +166,13 @@ const podSecurity: TopicBody = {
     { cmd: 'kubectl get pods -A -o jsonpath="{range .items[?(@.spec.containers[*].securityContext.privileged==true)]}{.metadata.namespace}/{.metadata.name}{\\"\\n\\"}{end}"', desc: 'Найти privileged-контейнеры.' },
   ] }],
   pitfalls: [{ title: 'Приложение не стартует с readOnlyRootFilesystem', severity: 'warn', symptom: '`Read-only file system` при записи в /tmp или кэш.', diagnose: ['kubectl logs api --previous'], fix: 'Примонтировать emptyDir в каталоги, куда приложение пишет (/tmp, /var/cache).' }],
-  checklist: ['Настроить securityContext для restricted.', 'Объяснить уровни PSA.', 'Знать, что PSP удалён.', 'Знать роль Kyverno/Gatekeeper.'],
+  checklist: [
+    'Почему контейнер не стоит запускать от root?',
+    'Что такое securityContext?',
+    'Что такое Pod Security Standards (privileged, baseline, restricted)?',
+    'Что пришло на смену PodSecurityPolicy?',
+    'Зачем нужны Kyverno или OPA Gatekeeper?',
+  ],
   docs: [{ title: 'Pod Security Standards', url: 'https://kubernetes.io/docs/concepts/security/pod-security-standards/' }, { title: 'Security Context', url: 'https://kubernetes.io/docs/tasks/configure-pod-container/security-context/' }],
   related: ['rbac', 'linux-containers', 'dockerfile'],
 }
@@ -211,7 +228,13 @@ spec:
     { title: 'TARGETS <unknown>', severity: 'warn', symptom: 'HPA не масштабирует.', diagnose: ['kubectl describe hpa api', 'kubectl top pods'], fix: 'Нет metrics-server или у контейнеров не заданы requests.' },
     { title: 'Флаппинг реплик', severity: 'warn', symptom: 'Реплики скачут 3 → 10 → 3.', diagnose: ['kubectl describe hpa api | grep -A20 Events'], fix: 'Настроить behavior и stabilization, исправить долгий старт (новые Pod ещё не Ready и не принимают нагрузку).' },
   ],
-  checklist: ['Объяснить формулу HPA.', 'Различать HPA, VPA, CA.', 'Настроить behavior.', 'Масштабировать по кастомной метрике.', 'Понимать конфликт HPA и replicas в GitOps.'],
+  checklist: [
+    'Чем HPA, VPA и Cluster Autoscaler отличаются друг от друга?',
+    'По каким метрикам может масштабироваться HPA?',
+    'Горизонтальное или вертикальное масштабирование — что и когда?',
+    'Зачем HPA нужен metrics-server?',
+    'Почему HPA не масштабирует, если у контейнера нет requests?',
+  ],
   docs: [{ title: 'Horizontal Pod Autoscaling', url: 'https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/' }, { title: 'Node Autoscaling', url: 'https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/' }],
   related: ['resources', 'monitoring', 'deployment', 'pdb-ha'],
 }
@@ -240,7 +263,12 @@ spec:
     { cmd: 'kubectl drain worker-1 --ignore-daemonsets --delete-emptydir-data --timeout=10m', desc: 'Эвакуация ноды с учётом PDB.' },
   ] }],
   pitfalls: [{ title: 'drain висит', severity: 'warn', symptom: '`Cannot evict pod as it would violate the pod\'s disruption budget`.', diagnose: ['kubectl get pdb -A', 'kubectl get pods -l app=api -o wide'], fix: 'Недостаточно реплик или они не Ready; PDB слишком строгий. Временно масштабировать Deployment.' }],
-  checklist: ['Объяснить voluntary vs involuntary disruption.', 'Написать PDB.', 'Выполнить drain без даунтайма.', 'Перечислить практики HA приложения.'],
+  checklist: [
+    'Что такое PodDisruptionBudget?',
+    'Как обновить ноды кластера без даунтайма приложений?',
+    'Чем voluntary disruption отличается от involuntary?',
+    'Что делает приложение в Kubernetes отказоустойчивым?',
+  ],
   docs: [{ title: 'Disruptions', url: 'https://kubernetes.io/docs/concepts/workloads/pods/disruptions/' }],
   related: ['scheduling', 'deployment', 'autoscaling'],
 }
@@ -305,7 +333,13 @@ spec:
     { cmd: 'helm upgrade --install kps prometheus-community/kube-prometheus-stack -n monitoring --create-namespace', desc: 'Установка стека.' },
   ] }],
   pitfalls: [{ title: 'Взрыв кардинальности', severity: 'critical', symptom: 'Prometheus потребляет десятки ГБ памяти, OOM.', diagnose: ['topk(10, count by (__name__)({__name__=~".+"}))'], fix: 'Лейблы с неограниченными значениями (user_id, URL с ID). Удалить их или агрегировать через relabeling.' }],
-  checklist: ['Объяснить pull-модель и ServiceMonitor.', 'Написать PromQL для RED.', 'Написать алерт с for и runbook.', 'Понимать кардинальность.', 'Знать роль kube-state-metrics и node-exporter.'],
+  checklist: [
+    'Как работает Prometheus? Что такое pull-модель и exporter?',
+    'Как мониторить Kubernetes-кластер? Что такое node-exporter и kube-state-metrics?',
+    'Как написать алерт в Prometheus?',
+    'Что такое Grafana и чем она отличается от Kibana?',
+    'Какие метрики сервиса вы бы смотрели в первую очередь?',
+  ],
   docs: [{ title: 'Prometheus docs', url: 'https://prometheus.io/docs/introduction/overview/' }, { title: 'kube-prometheus-stack', url: 'https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack' }],
   related: ['logging', 'autoscaling', 'troubleshooting'],
 }
@@ -330,7 +364,12 @@ sum by (pod) (rate({namespace="prod", app="api"} |= "panic" [5m]))` },
     { cmd: 'stern -n prod api --since 10m', desc: 'stern — tail логов множества Pod с подсветкой.' },
   ] }],
   pitfalls: [{ title: 'Логи пропадают', severity: 'warn', symptom: 'Нет логов за время инцидента.', diagnose: ['kubectl logs -n logging ds/fluent-bit | grep -i error'], fix: 'Ротация на ноде раньше, чем агент прочитал; backpressure агента; лимиты Loki (ingestion rate). Проверить буферы и лимиты.' }],
-  checklist: ['Описать путь лога от приложения до хранилища.', 'Писать структурированные логи.', 'Написать запрос LogQL.', 'Сравнить Loki и ELK.'],
+  checklist: [
+    'Куда пишут логи контейнеры и как их собрать?',
+    'Какие системы сбора логов вы знаете? Чем Loki отличается от ELK?',
+    'Зачем нужны структурированные (JSON) логи?',
+    'Как не потерять логи, если хранилище недоступно?',
+  ],
   docs: [{ title: 'Logging Architecture', url: 'https://kubernetes.io/docs/concepts/cluster-administration/logging/' }, { title: 'Grafana Loki', url: 'https://grafana.com/docs/loki/latest/' }],
   related: ['monitoring', 'daemonset', 'troubleshooting'],
 }
@@ -382,7 +421,13 @@ spec:
     { cmd: 'helm lint ./charts/api && helm get values api -n prod', desc: 'Проверка чарта и текущие values релиза.' },
   ] }],
   pitfalls: [{ title: 'Релиз в pending-upgrade', severity: 'warn', symptom: '`another operation (install/upgrade/rollback) is in progress`.', diagnose: ['helm history api -n prod', 'kubectl get secrets -n prod -l owner=helm'], fix: 'Прерванный upgrade. `helm rollback` на последнюю deployed-ревизию; в CI всегда `--atomic` или `--wait` с таймаутом.' }],
-  checklist: ['Описать структуру чарта.', 'Писать шаблоны с include/nindent/toYaml.', 'Разделять values по окружениям.', 'Делать upgrade/rollback.', 'Проверять рендер до применения.'],
+  checklist: [
+    'Что такое Helm и зачем он нужен?',
+    'Из чего состоит Helm-чарт?',
+    'Как задать разные значения для dev и prod?',
+    'Как откатить релиз Helm?',
+    'Чем Helm отличается от Kustomize?',
+  ],
   docs: [{ title: 'Helm docs', url: 'https://helm.sh/docs/' }, { title: 'Chart best practices', url: 'https://helm.sh/docs/chart_best_practices/' }],
   related: ['gitops', 'ci-pipeline', 'configmap-secret'],
 }
@@ -403,6 +448,49 @@ const gitops: TopicBody = {
 └── argocd/
     └── applicationset.yaml  # генерирует Application на каждое окружение` },
     { type: 'callout', tone: 'tip', text: 'App of Apps / ApplicationSet позволяют одним объектом описать десятки приложений и кластеров.' },
+    { type: 'p', text: '**Плюсы GitOps**: аудит и review каждого изменения, откат через `git revert`, CI не нужен доступ к кластеру, кластер восстанавливается из Git, видно расхождение (drift). **Минусы**: секреты требуют отдельного решения (SOPS, Sealed Secrets, External Secrets), появляются отдельные репозитории манифестов и «коммиты ради деплоя», императивные операции (миграции, ручной hotfix) вписываются в модель с трудом.' },
+  ] },
+  { id: 'flux', title: 'FluxCD', blocks: [
+    { type: 'p', text: '**Flux** — набор контроллеров (GitOps Toolkit), каждый со своей CRD. UI нет — всё делается манифестами и CLI `flux`, статус смотрят через kubectl или Weave GitOps / Capacitor.' },
+    { type: 'code', lang: 'yaml', title: 'Источник и применение в Flux', code: `apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: manifests
+  namespace: flux-system
+spec:
+  interval: 1m
+  url: https://git.example.com/shop/manifests.git
+  ref:
+    branch: main
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: shop-prod
+  namespace: flux-system
+spec:
+  interval: 10m
+  sourceRef:
+    kind: GitRepository
+    name: manifests
+  path: ./envs/prod
+  prune: true
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age`, explain: [
+      { key: 'kind: GitRepository', text: 'source-controller раз в минуту забирает репозиторий и публикует артефакт для других контроллеров.' },
+      { key: 'kind: Kustomization', text: 'kustomize-controller применяет манифесты из `path` и следит за drift. Для чартов есть `HelmRelease` (helm-controller).' },
+      { key: 'prune: true', text: 'Удалять из кластера объекты, которые удалили из Git.' },
+      { key: 'decryption:', text: 'Встроенная расшифровка SOPS: секреты лежат в Git зашифрованными.' },
+    ] },
+    { type: 'table', head: ['', 'Argo CD', 'Flux'], rows: [
+      ['Интерфейс', 'Веб-UI, дерево ресурсов, SSO', 'CLI и CRD, UI — сторонние'],
+      ['Модель', 'Application / ApplicationSet', 'GitRepository + Kustomization / HelmRelease'],
+      ['Мультитенантность', 'Projects и RBAC в Argo CD', 'Kubernetes RBAC и namespaces'],
+      ['Обновление образов', 'Argo CD Image Updater', 'image-reflector + image-automation контроллеры'],
+      ['Кому подходит', 'Командам, которым нужен наглядный UI', 'Тем, кто хочет «чистый Kubernetes» без UI'],
+    ] },
   ] }],
   commands: [{ title: 'argocd CLI', commands: [
     { cmd: 'argocd app list', desc: 'Все приложения и статусы Sync/Health.' },
@@ -411,9 +499,16 @@ const gitops: TopicBody = {
     { cmd: 'argocd app history shop-api-prod', desc: 'История синхронизаций.' },
   ] }],
   pitfalls: [{ title: 'Бесконечный OutOfSync', severity: 'warn', symptom: 'Приложение постоянно OutOfSync сразу после sync.', diagnose: ['argocd app diff shop-api-prod'], fix: 'Поле меняет другой контроллер (HPA → replicas, вебхук добавляет поля). Добавить `ignoreDifferences` или убрать поле из Git; использовать ServerSideApply.' }],
-  checklist: ['Сформулировать 4 принципа GitOps.', 'Описать Application Argo CD.', 'Объяснить sync, prune, selfHeal.', 'Сделать откат через Git.', 'Хранить секреты безопасно (SOPS/ESO).'],
-  docs: [{ title: 'Argo CD', url: 'https://argo-cd.readthedocs.io/' }, { title: 'OpenGitOps', url: 'https://opengitops.dev/' }],
-  related: ['helm', 'ci-pipeline', 'deployment'],
+  checklist: [
+    'Что такое GitOps? Какие у него плюсы и минусы?',
+    'Чем pull-модель GitOps отличается от push-деплоя из CI?',
+    'Как работает Argo CD? Что такое sync, prune и self-heal?',
+    'Чем Argo CD отличается от FluxCD?',
+    'Как откатить релиз в GitOps?',
+    'Как хранить секреты в GitOps-репозитории?',
+  ],
+  docs: [{ title: 'Argo CD', url: 'https://argo-cd.readthedocs.io/' }, { title: 'Flux', url: 'https://fluxcd.io/flux/' }, { title: 'OpenGitOps', url: 'https://opengitops.dev/' }],
+  related: ['helm', 'ci-pipeline', 'deployment', 'secrets-management', 'deploy-strategies', 'git'],
 }
 
 const troubleshooting: TopicBody = {
@@ -458,7 +553,13 @@ kubectl get nodes && kubectl describe node <node> | grep -A8 Conditions` },
     { cmd: 'kubectl get pod <pod> -o yaml | less', desc: 'status.conditions, containerStatuses, lastState.' },
   ] }],
   pitfalls: [{ title: 'Починили, но не поняли', severity: 'warn', symptom: 'Перезапуск помог, через неделю всё повторилось.', diagnose: ['kubectl get events -A --sort-by=.lastTimestamp', '# метрики за период инцидента'], fix: 'Сохранять логи упавших экземпляров до перезапуска, писать постмортем, добавлять алерт/дашборд, который показал бы проблему раньше.' }],
-  checklist: ['Следовать алгоритму сверху вниз.', 'По статусу Pod определить слой проблемы.', 'Пользоваться kubectl debug для Pod и нод.', 'Сначала восстанавливать, потом расследовать.', 'Писать постмортемы.'],
+  checklist: [
+    'Сервис в Kubernetes недоступен — как будете искать причину?',
+    'Pod не запускается — с чего начнёте?',
+    'Какие команды kubectl вы чаще всего используете для диагностики?',
+    'Что важнее при инциденте: найти причину или восстановить сервис?',
+    'Как отладить контейнер, в котором нет shell?',
+  ],
   lab: { goal: 'провести «game day» — найти 5 поломок в учебном кластере.', steps: ['Неверный тег образа в Deployment.', 'Опечатка в selector Service.', 'Слишком маленький memory limit.', 'default-deny NetworkPolicy без разрешения DNS.', 'Taint на всех нодах без toleration.', 'Для каждой поломки записать: симптом → команда → причина → исправление.'] },
   docs: [{ title: 'Debug Pods', url: 'https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/' }, { title: 'Debug Services', url: 'https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/' }],
   related: ['pod', 'service', 'kubelet', 'monitoring', 'logging'],

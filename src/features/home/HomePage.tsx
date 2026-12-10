@@ -1,10 +1,9 @@
 import { Link } from '../../app/router'
 import { useProgress } from '../../app/progress'
-import { GROUP_TITLES, SECTIONS } from '../../content/sections'
+import { GROUP_ORDER, GROUP_TITLES, SECTIONS } from '../../content/sections'
 import { TOPICS, topicsOfSection } from '../../content/meta'
 import { FLOWS_META } from '../../content/flowsMeta'
 import { preloadTopic } from '../../content/loadTopics'
-import type { SectionGroup } from '../../content/types'
 import { PageTransition } from '../../components/layout/PageTransition'
 import { Icon, type IconName } from '../../components/ui/Icon'
 
@@ -13,9 +12,8 @@ const ENTRY: { to: string; icon: IconName; title: string; text: string }[] = [
   { to: '/sim', icon: 'sim', title: 'Симулятор запросов', text: 'Пошагово: что происходит после kubectl apply, как HTTP-запрос доходит до Pod.' },
   { to: '/roadmap', icon: 'route', title: 'Roadmap', text: 'Маршрут от Linux и Docker до production-Kubernetes с отметками прогресса.' },
   { to: '/topics', icon: 'book', title: 'Справочник', text: 'Теория, YAML с разбором, команды, типичные ошибки и лабораторные по каждой теме.' },
+  { to: '/interview', icon: 'quiz', title: 'Тренажёр собеседований', text: 'Реальные вопросы Junior / Middle / Senior со скрытыми ответами: вспомните сами, затем сверьтесь.' },
 ]
-
-const GROUPS: SectionGroup[] = ['kubernetes', 'containers', 'foundation', 'delivery']
 
 export default function HomePage() {
   const progress = useProgress()
@@ -27,13 +25,13 @@ export default function HomePage() {
       <div className="page page-wide home">
         <section className="hero">
           <div className="hero-text">
-            <span className="eyebrow">Kubernetes · Docker · DevOps</span>
+            <span className="eyebrow">Kubernetes · Linux · Docker · Terraform · CI/CD · Observability</span>
             <h1>
               Разберитесь, как Kubernetes <span className="grad">работает внутри</span>
             </h1>
             <p>
               Интерактивный атлас для уровня Middle DevOps: кликайте по компонентам кластера, запускайте пошаговые
-              симуляции, читайте YAML с построчным разбором и проверяйте себя по чек-листам.
+              симуляции, читайте YAML с построчным разбором и готовьтесь к собеседованию в тренажёре вопросов.
             </p>
             <div className="hero-actions">
               <Link to="/map" className="btn btn-primary">
@@ -93,7 +91,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {GROUPS.map((g) => (
+        {GROUP_ORDER.map((g) => (
           <section key={g} className="home-group">
             <div className="section-head">
               <h2>{GROUP_TITLES[g]}</h2>

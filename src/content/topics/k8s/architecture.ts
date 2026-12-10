@@ -35,7 +35,13 @@ const apiServer: TopicBody = {
     { title: 'Webhook положил кластер', severity: 'critical', symptom: 'Любой apply висит или падает с `failed calling webhook`.', diagnose: ['kubectl get validatingwebhookconfigurations', 'kubectl get pods -n kyverno'], fix: 'Pod вебхука недоступен, а `failurePolicy: Fail`. Восстановить сервис вебхука; исключать kube-system через `namespaceSelector`, задавать `timeoutSeconds`.' },
     { title: '409 Conflict', severity: 'warn', symptom: '`the object has been modified; please apply your changes to the latest version`.', diagnose: ['kubectl get deploy api -o jsonpath={.metadata.resourceVersion}'], fix: 'Два клиента правят один объект (HPA и GitOps, два контроллера). Перечитать и повторить, разделить ответственность за поля (server-side apply).' },
   ],
-  checklist: ['Описать конвейер AuthN → AuthZ → Admission → etcd.', 'Объяснить, что такое watch и resourceVersion.', 'Проверять права через `kubectl auth can-i`.', 'Понимать риски admission-вебхуков.', 'Знать, почему только API Server обращается к etcd.'],
+  checklist: [
+    'Что такое kube-apiserver и какую роль он играет в кластере?',
+    'Через какие этапы проходит запрос в API Server: аутентификация, авторизация, admission?',
+    'Почему с etcd напрямую работает только API Server?',
+    'Как проверить, есть ли у пользователя или ServiceAccount права на действие?',
+    'Что такое admission controllers и зачем они нужны?',
+  ],
   docs: [{ title: 'Controlling Access to the API', url: 'https://kubernetes.io/docs/concepts/security/controlling-access/' }, { title: 'Admission Controllers', url: 'https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/' }],
   related: ['etcd', 'rbac', 'controller-manager', 'pod-security'],
 }
@@ -71,7 +77,12 @@ etcdutl snapshot restore /backup/etcd-2026-11-29.db --data-dir /var/lib/etcd-res
     { cmd: 'etcdctl defrag --cluster', desc: 'Дефрагментация после компакции — освобождает место.' },
   ] }],
   pitfalls: [{ title: 'database space exceeded', severity: 'critical', symptom: 'API отвечает ошибкой `mvcc: database space exceeded`, запись невозможна.', diagnose: ['etcdctl endpoint status -w table', 'etcdctl alarm list'], fix: 'Компакция + defrag, затем `etcdctl alarm disarm`. Найти источник: слишком много событий/объектов, большие ConfigMap.' }],
-  checklist: ['Объяснить кворум и почему 3 или 5 членов.', 'Сделать snapshot и восстановить его.', 'Знать, что Secret хранятся в etcd и нужен encryption at rest.', 'Знать ключевые метрики etcd.'],
+  checklist: [
+    'Что такое etcd и что в нём хранится?',
+    'Почему в etcd-кластере нечётное число узлов — 3 или 5?',
+    'Как сделать бэкап кластера Kubernetes и восстановиться из него?',
+    'Зашифрованы ли Secret в etcd?',
+  ],
   docs: [{ title: 'Operating etcd clusters', url: 'https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/' }],
   related: ['api-server', 'configmap-secret'],
 }
@@ -99,7 +110,12 @@ const scheduler: TopicBody = {
     { cmd: 'kubectl get priorityclasses', desc: 'Классы приоритетов.' },
   ] }],
   pitfalls: [{ title: 'Ноды «пустые», а Pod Pending', severity: 'warn', symptom: '`kubectl top nodes` показывает 20% CPU, но Insufficient cpu.', diagnose: ['kubectl describe nodes | grep -A6 "Allocated resources"'], fix: 'Планирование идёт по requests. Завышенные requests резервируют ресурсы впустую — подберите их по реальному потреблению (VPA recommender, Prometheus).' }],
-  checklist: ['Объяснить этапы Filter/Score/Bind.', 'Читать события FailedScheduling.', 'Понимать, что scheduler смотрит на requests.', 'Знать priority и preemption.'],
+  checklist: [
+    'Как scheduler выбирает ноду для Pod?',
+    'Pod висит в Pending — как выяснить почему?',
+    'На что смотрит scheduler при размещении: на requests или limits?',
+    'Запускает ли scheduler контейнеры сам?',
+  ],
   docs: [{ title: 'Kubernetes Scheduler', url: 'https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/' }],
   related: ['scheduling', 'resources', 'autoscaling'],
 }
@@ -129,7 +145,12 @@ const controllerManager: TopicBody = {
     { cmd: 'kubectl delete rs api-7c9 --cascade=orphan', desc: 'Удалить владельца, оставив дочерние объекты.' },
   ] }],
   pitfalls: [{ title: 'Namespace вечно Terminating', severity: 'warn', symptom: 'Namespace не удаляется часами.', diagnose: ['kubectl get ns stuck -o yaml', 'kubectl api-resources --verbs=list --namespaced -o name | xargs -n1 kubectl get -n stuck --ignore-not-found'], fix: 'Остались объекты с finalizers, чей контроллер удалён (CRD, недоступный APIService). Восстановить контроллер или осознанно убрать finalizer.' }],
-  checklist: ['Объяснить reconciliation loop.', 'Назвать 5 контроллеров и их роль.', 'Понимать ownerReferences и garbage collection.', 'Понимать finalizers.', 'Знать, что такое оператор.'],
+  checklist: [
+    'Что такое контроллер и reconciliation loop в Kubernetes?',
+    'Какие контроллеры вы знаете? Что делает ReplicaSet-контроллер?',
+    'Почему удалённый Pod Deployment-а сразу появляется снова?',
+    'Что такое оператор (operator) и зачем он нужен?',
+  ],
   docs: [{ title: 'Controllers', url: 'https://kubernetes.io/docs/concepts/architecture/controller/' }, { title: 'Operator pattern', url: 'https://kubernetes.io/docs/concepts/extend-kubernetes/operator/' }],
   related: ['api-server', 'deployment', 'scheduler'],
 }
@@ -154,7 +175,13 @@ const kubelet: TopicBody = {
     { cmd: 'kubectl drain worker-1 --ignore-daemonsets --delete-emptydir-data', desc: 'Вывести ноду на обслуживание (уважает PDB).' },
   ] }],
   pitfalls: [{ title: 'Нода NotReady', severity: 'critical', symptom: 'Нода `NotReady`, Pod через ~5 минут выселяются.', diagnose: ['kubectl describe node worker-1', 'journalctl -u kubelet --since "10 min ago"', 'systemctl status containerd'], fix: 'Частые причины: упал kubelet или containerd, истёк сертификат kubelet, кончился диск, сломан CNI, сеть до API Server.' }],
-  checklist: ['Объяснить цепочку kubelet → CRI → containerd → runc.', 'Пользоваться crictl.', 'Объяснить node-pressure eviction и QoS.', 'Выполнить drain/cordon/uncordon.', 'Диагностировать NotReady ноду.'],
+  checklist: [
+    'Что делает kubelet на ноде?',
+    'Что такое container runtime? Почему Kubernetes отказался от dockershim?',
+    'Как безопасно вывести ноду на обслуживание (cordon / drain)?',
+    'Нода в статусе NotReady — что будете проверять?',
+    'Что такое eviction и какие Pod выселяются первыми?',
+  ],
   docs: [{ title: 'kubelet', url: 'https://kubernetes.io/docs/reference/command-line-tools-reference/kubelet/' }, { title: 'Node-pressure Eviction', url: 'https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/' }],
   related: ['pod', 'probes', 'resources', 'linux-containers'],
 }

@@ -165,7 +165,7 @@
 
 .entry-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 14px;
   margin-bottom: 48px;
 }
@@ -324,7 +324,7 @@
 }
 @media (max-width: 560px) {
   .entry-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .mc-row {
     grid-template-columns: repeat(2, 1fr);
@@ -692,6 +692,10 @@
 }
 .checklist-head h2 {
   font-size: 20px;
+}
+.checklist-hint {
+  margin: -4px 0 0;
+  font-size: 14px;
 }
 .checklist-items {
   list-style: none;

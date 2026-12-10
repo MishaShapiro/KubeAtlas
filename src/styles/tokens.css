@@ -55,6 +55,12 @@
   --sec-docker: #1d9bf0;
   --sec-linux: #fde047;
   --sec-cicd: #4ade80;
+  --sec-networks: #22d3ee;
+  --sec-cloud: #93c5fd;
+  --sec-iac: #c084fc;
+  --sec-git: #fb7185;
+  --sec-devsecops: #f97316;
+  --sec-o11y: #f472b6;
 }
 
 :root[data-theme='light'] {
@@ -103,6 +109,12 @@
   --sec-docker: #0b7bd1;
   --sec-linux: #a16207;
   --sec-cicd: #16a34a;
+  --sec-networks: #0891b2;
+  --sec-cloud: #3b82f6;
+  --sec-iac: #9333ea;
+  --sec-git: #e11d48;
+  --sec-devsecops: #c2410c;
+  --sec-o11y: #db2777;
 }
 
 :root {

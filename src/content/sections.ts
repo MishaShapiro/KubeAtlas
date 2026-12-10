@@ -75,16 +75,16 @@ export const SECTIONS: Section[] = [
   },
   {
     id: 'k8s-observability',
-    group: 'kubernetes',
-    title: 'Мониторинг и логи',
-    short: 'Observability',
+    group: 'monitoring',
+    title: 'Prometheus, Grafana, логи',
+    short: 'Monitoring',
     description: 'Prometheus, Grafana, Alertmanager, Loki — метрики, алерты и логи.',
     color: '--sec-obs',
     bundle: 'k8s-platform',
   },
   {
     id: 'k8s-delivery',
-    group: 'kubernetes',
+    group: 'process',
     title: 'Helm и GitOps',
     short: 'Delivery',
     description: 'Helm-чарты, Argo CD и GitOps-подход к доставке в кластер.',
@@ -101,8 +101,35 @@ export const SECTIONS: Section[] = [
     bundle: 'k8s-platform',
   },
   {
+    id: 'linux',
+    group: 'infra',
+    title: 'Linux для DevOps',
+    short: 'Linux',
+    description: 'Процессы, права, диски, systemd, namespaces и cgroups — база, на которой стоит всё остальное.',
+    color: '--sec-linux',
+    bundle: 'foundation',
+  },
+  {
+    id: 'networks',
+    group: 'infra',
+    title: 'Сети',
+    short: 'Networks',
+    description: 'OSI и TCP/IP, IP-адреса и маски, NAT, DNS, HTTP и TLS — на уровне понимания, без сетевой инженерии.',
+    color: '--sec-networks',
+    bundle: 'infra',
+  },
+  {
+    id: 'cloud',
+    group: 'infra',
+    title: 'Облака',
+    short: 'Cloud',
+    description: 'IaaS/PaaS/SaaS, регионы и зоны, VPC, IAM, managed Kubernetes и деньги.',
+    color: '--sec-cloud',
+    bundle: 'infra',
+  },
+  {
     id: 'docker',
-    group: 'containers',
+    group: 'infra',
     title: 'Docker и контейнеры',
     short: 'Docker',
     description: 'Образы, слои, Dockerfile, multi-stage сборки, сети и Compose.',
@@ -110,22 +137,49 @@ export const SECTIONS: Section[] = [
     bundle: 'containers',
   },
   {
-    id: 'linux',
-    group: 'foundation',
-    title: 'Linux для DevOps',
-    short: 'Linux',
-    description: 'Namespaces и cgroups — то, на чём построены контейнеры, и сетевая диагностика.',
-    color: '--sec-linux',
-    bundle: 'foundation',
+    id: 'iac',
+    group: 'infra',
+    title: 'Infrastructure as Code',
+    short: 'IaC',
+    description: 'Terraform создаёт инфраструктуру, Ansible настраивает серверы. Всё — кодом в Git.',
+    color: '--sec-iac',
+    bundle: 'infra',
+  },
+  {
+    id: 'git',
+    group: 'process',
+    title: 'Git',
+    short: 'Git',
+    description: 'Ветки, merge и rebase, конфликты, стратегии ветвления и code review.',
+    color: '--sec-git',
+    bundle: 'process',
   },
   {
     id: 'cicd',
-    group: 'delivery',
+    group: 'process',
     title: 'CI/CD',
     short: 'CI/CD',
-    description: 'Пайплайны сборки, тестов и доставки: от коммита до production.',
+    description: 'Пайплайны сборки, тестов и доставки: от коммита до production. Self-hosted GitLab и раннеры.',
     color: '--sec-cicd',
     bundle: 'foundation',
+  },
+  {
+    id: 'devsecops',
+    group: 'process',
+    title: 'Security в DevOps',
+    short: 'DevSecOps',
+    description: 'Сканирование образов и зависимостей (Trivy), секреты, supply chain — безопасность внутри пайплайна.',
+    color: '--sec-devsecops',
+    bundle: 'process',
+  },
+  {
+    id: 'observability',
+    group: 'monitoring',
+    title: 'Observability',
+    short: 'Observability',
+    description: 'Метрики, логи, трейсы; VictoriaMetrics, Jaeger, SLO и управление инцидентами.',
+    color: '--sec-o11y',
+    bundle: 'observability',
   },
 ]
 
@@ -133,10 +187,13 @@ export const SECTION_BY_ID: ReadonlyMap<SectionId, Section> = new Map(SECTIONS.m
 
 export const GROUP_TITLES: Record<SectionGroup, string> = {
   kubernetes: 'Kubernetes',
-  containers: 'Контейнеры',
-  foundation: 'Фундамент',
-  delivery: 'Доставка',
+  infra: 'Инфраструктура',
+  process: 'Процессы',
+  monitoring: 'Мониторинг',
 }
+
+/** Порядок групп в навигации и на главной. */
+export const GROUP_ORDER: SectionGroup[] = ['kubernetes', 'infra', 'process', 'monitoring']
 
 /** Безопасно превратить строку из URL в SectionId. */
 export function parseSectionId(v: string | null): SectionId | null {

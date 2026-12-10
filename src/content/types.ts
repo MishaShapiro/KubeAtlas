@@ -17,9 +17,16 @@ export type SectionId =
   | 'k8s-troubleshooting'
   | 'docker'
   | 'linux'
+  | 'networks'
+  | 'cloud'
+  | 'iac'
+  | 'git'
   | 'cicd'
+  | 'devsecops'
+  | 'observability'
 
-export type SectionGroup = 'kubernetes' | 'containers' | 'foundation' | 'delivery'
+/** Три части DevOps (инфраструктура, процессы, мониторинг) + Kubernetes как ядро атласа. */
+export type SectionGroup = 'kubernetes' | 'infra' | 'process' | 'monitoring'
 
 export type Section = {
   id: SectionId
@@ -33,7 +40,7 @@ export type Section = {
   bundle: TopicBundleId
 }
 
-export type TopicBundleId = 'k8s-core' | 'k8s-platform' | 'containers' | 'foundation'
+export type TopicBundleId = 'k8s-core' | 'k8s-platform' | 'containers' | 'foundation' | 'infra' | 'process' | 'observability'
 
 export type Level = 'basic' | 'middle' | 'advanced'
 
@@ -177,4 +184,40 @@ export type MapItem = {
   topic?: string
   description: string
   links: string[]
+}
+
+/* ---------- Тренажёр собеседований ---------- */
+
+export type InterviewLevel = 'junior' | 'middle' | 'senior'
+
+export type InterviewCategory =
+  | 'general'
+  | 'linux'
+  | 'network'
+  | 'containers'
+  | 'k8s'
+  | 'cloud'
+  | 'iac'
+  | 'cicd'
+  | 'git'
+  | 'monitoring'
+  | 'security'
+  | 'databases'
+  | 'dev'
+  | 'practice'
+  | 'soft'
+
+export type InterviewQuestion = {
+  /** Стабильный id (ключ прогресса): `j-12`, `m-40`, `s-7` */
+  id: string
+  cat: InterviewCategory
+  q: string
+  /**
+   * Ответ: массив абзацев. Элемент, начинающийся с `- `, — пункт списка (подряд идущие собираются в один список).
+   * Inline-разметка — как в `Rich`: обратные кавычки для кода и **жирный**.
+   */
+  a: string[]
+  code?: { lang: CodeLang; code: string }
+  /** Тема атласа для углубления */
+  topic?: string
 }

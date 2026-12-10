@@ -14,6 +14,8 @@ const RAW: Omit<Entry, 'haystack'>[] = [
   { id: 'p-sim', to: '/sim', title: 'Симулятор запросов', sub: 'Пошаговые сценарии', tag: 'Раздел', icon: 'sim' },
   { id: 'p-road', to: '/roadmap', title: 'Roadmap', sub: 'План обучения Middle DevOps', tag: 'Раздел', icon: 'route' },
   { id: 'p-cat', to: '/topics', title: 'Справочник', sub: 'Все темы по разделам', tag: 'Раздел', icon: 'book' },
+  { id: 'p-iv', to: '/interview', title: 'Тренажёр собеседований', sub: 'Вопросы Junior / Middle / Senior со скрытыми ответами', tag: 'Раздел', icon: 'quiz' },
+  { id: 'p-iv-cards', to: '/interview?level=middle&mode=cards', title: 'Карточки: вопросы Middle', sub: 'Проверить себя по одному вопросу', tag: 'Тренажёр', icon: 'quiz' },
   ...TOPICS.map((t) => ({
     id: `t-${t.id}`,
     to: `/topic/${t.id}`,

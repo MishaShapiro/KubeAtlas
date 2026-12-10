@@ -19,7 +19,7 @@ export function TopicContent({ meta, body, flowTitle }: Props) {
     ...body.sections.map((s) => ({ id: s.id, title: s.title })),
     ...(body.commands.length ? [{ id: 'commands', title: 'Команды' }] : []),
     ...(body.pitfalls.length ? [{ id: 'pitfalls', title: 'Типичные проблемы' }] : []),
-    { id: 'checklist', title: 'Чек-лист' },
+    { id: 'checklist', title: 'Вопросы с собеседования' },
     ...(body.lab ? [{ id: 'lab', title: 'Лабораторная' }] : []),
   ]
   const active = useActiveHeading(toc.map((t) => t.id))
@@ -239,11 +239,15 @@ function Checklist({ topicId, items }: { topicId: string; items: string[] }) {
   return (
     <div className="checklist card">
       <div className="checklist-head">
-        <h2>Что должен знать Middle DevOps</h2>
+        <h2>Вопросы с собеседования</h2>
         <span className="num muted">
           {done.length}/{items.length}
         </span>
       </div>
+      <p className="checklist-hint muted">
+        Так спрашивают на собеседованиях Middle DevOps. Отметьте вопрос, если можете ответить на него своими словами.
+        Ответы и ещё сотни вопросов — в <Link to="/interview">тренажёре собеседований</Link>.
+      </p>
       <div className="progress" aria-hidden="true">
         <span style={{ transform: `scaleX(${pct})`, ['--c' as string]: 'var(--ok)' }} />
       </div>

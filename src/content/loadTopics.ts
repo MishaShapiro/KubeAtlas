@@ -10,7 +10,12 @@ const loaders: Record<TopicBundleId, () => Promise<{ default: Bundle }>> = {
   'k8s-platform': () => import('./topics/k8sPlatform'),
   containers: () => import('./topics/containers'),
   foundation: () => import('./topics/foundation'),
+  infra: () => import('./topics/infra'),
+  process: () => import('./topics/process'),
+  observability: () => import('./topics/observability'),
 }
+
+export const BUNDLE_IDS = Object.keys(loaders) as TopicBundleId[]
 
 const cache = new Map<TopicBundleId, Promise<Bundle>>()
 

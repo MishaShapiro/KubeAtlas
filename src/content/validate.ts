@@ -3,8 +3,8 @@ import { MAP_ITEMS, MAP_ITEM_BY_ID } from './clusterMap'
 import { ROADMAP } from './roadmap'
 import { FLOWS_META } from './flowsMeta'
 import { FLOWS } from './flows'
-import { loadBundle } from './loadTopics'
-import type { TopicBundleId } from './types'
+import { BUNDLE_IDS, loadBundle } from './loadTopics'
+import { INTERVIEW } from './interview'
 
 /**
  * Проверка ссылочной целостности контента. Запускается в dev-режиме (main.tsx)
@@ -12,8 +12,7 @@ import type { TopicBundleId } from './types'
  */
 export async function validateContent(): Promise<string[]> {
   const errors: string[] = []
-  const bundles: TopicBundleId[] = ['k8s-core', 'k8s-platform', 'containers', 'foundation']
-  const bodies = Object.assign({}, ...(await Promise.all(bundles.map(loadBundle))))
+  const bodies = Object.assign({}, ...(await Promise.all(BUNDLE_IDS.map(loadBundle))))
 
   for (const t of TOPICS) {
     const body = bodies[t.id]
@@ -45,6 +44,12 @@ export async function validateContent(): Promise<string[]> {
       if (!actors.has(s.to)) errors.push(`flow "${f.id}" шаг ${i + 1}: to "${s.to}"`)
     })
     for (const a of f.actors) if (a.topic && !TOPIC_BY_ID.has(a.topic)) errors.push(`flow "${f.id}": actor topic "${a.topic}"`)
+  }
+  const qids = new Set<string>()
+  for (const q of INTERVIEW) {
+    if (qids.has(q.id)) errors.push(`interview: дубликат id "${q.id}"`)
+    qids.add(q.id)
+    if (q.topic && !TOPIC_BY_ID.has(q.topic)) errors.push(`interview "${q.id}": topic "${q.topic}" не существует`)
   }
   return errors
 }

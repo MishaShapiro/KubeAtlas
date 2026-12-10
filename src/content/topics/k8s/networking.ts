@@ -49,7 +49,14 @@ spec:
     { title: 'Service без endpoints', severity: 'critical', symptom: 'connection refused / 503, `kubectl get endpointslices` пусто.', diagnose: ['kubectl get svc api -o jsonpath={.spec.selector}', 'kubectl get pods -l app=api --show-labels'], fix: 'Selector не совпадает с лейблами Pod, Pod не Ready или targetPort не тот.' },
     { title: 'Нагрузка на одну реплику', severity: 'warn', symptom: 'Одна реплика перегружена, остальные простаивают (gRPC, HTTP/2).', diagnose: ['kubectl top pods -l app=api'], fix: 'Service балансирует соединения, не запросы. Используйте headless + клиентскую балансировку или service mesh.' },
   ],
-  checklist: ['Объяснить типы Service.', 'Объяснить, что ClusterIP виртуальный.', 'Найти, почему у Service нет endpoints.', 'Различать port, targetPort, nodePort.', 'Знать режимы kube-proxy.'],
+  checklist: [
+    'Что такое Service и зачем он нужен, если у Pod есть IP?',
+    'Какие типы Service вы знаете? Чем ClusterIP отличается от NodePort и LoadBalancer?',
+    'Как Service понимает, на какие Pod отправлять трафик?',
+    'Чем отличаются port, targetPort и nodePort?',
+    'Что делает kube-proxy?',
+    'Service есть, но не отвечает — что проверить?',
+  ],
   docs: [{ title: 'Service', url: 'https://kubernetes.io/docs/concepts/services-networking/service/' }, { title: 'EndpointSlices', url: 'https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/' }],
   related: ['ingress', 'dns', 'probes', 'network-policy'],
 }
@@ -125,7 +132,14 @@ spec:
     { title: '404 от контроллера', severity: 'warn', symptom: 'default backend - 404.', diagnose: ['kubectl get ingress -A', 'kubectl describe ingress shop'], fix: 'Не совпал host/path, не указан или не тот ingressClassName, Ingress в другом namespace, чем Service.' },
     { title: '503 / 502 / 504', severity: 'critical', symptom: 'Ошибки от контроллера.', diagnose: ['kubectl get endpointslices -l kubernetes.io/service-name=api', 'kubectl logs -n ingress-nginx deploy/ingress-nginx-controller | grep -E " (502|503|504) "'], fix: '503 — нет готовых endpoints; 502 — Pod закрыл соединение/упал; 504 — таймаут upstream (`proxy-read-timeout`).' },
   ],
-  checklist: ['Объяснить разницу Ingress и Ingress Controller.', 'Настроить TLS через cert-manager.', 'Разобрать коды 502/503/504.', 'Знать Gateway API и его роли.'],
+  checklist: [
+    'Что такое Ingress и чем он отличается от Service?',
+    'Чем Ingress отличается от Ingress Controller?',
+    'Как сделать приложение в Kubernetes доступным извне? Какие способы знаете?',
+    'Как настроить HTTPS для Ingress?',
+    'Чем выступает nginx, если развернуть его в Kubernetes как Ingress Controller?',
+    'Что такое Gateway API?',
+  ],
   docs: [{ title: 'Ingress', url: 'https://kubernetes.io/docs/concepts/services-networking/ingress/' }, { title: 'Gateway API', url: 'https://gateway-api.sigs.k8s.io/' }],
   related: ['service', 'dns', 'configmap-secret'],
 }
@@ -156,7 +170,12 @@ const dns: TopicBody = {
     { cmd: 'kubectl exec -it api -- cat /etc/resolv.conf', desc: 'Что видит Pod.' },
   ] }],
   pitfalls: [{ title: 'Периодические задержки 5 секунд', severity: 'warn', symptom: 'Случайные запросы «висят» ровно 5 с.', diagnose: ['kubectl exec -it api -- time nslookup google.com', 'conntrack -S | grep insert_failed'], fix: 'Гонка conntrack для параллельных A/AAAA UDP-запросов. Решения: NodeLocal DNSCache, `single-request-reopen`, снижение ndots.' }],
-  checklist: ['Назвать формат DNS-имени Service и Pod StatefulSet.', 'Объяснить search-домены и ndots.', 'Диагностировать DNS из временного Pod.', 'Знать NodeLocal DNSCache.'],
+  checklist: [
+    'Как Pod находит другой сервис по имени?',
+    'Как выглядит полное DNS-имя Service?',
+    'Что такое CoreDNS?',
+    'Как проверить DNS изнутри кластера?',
+  ],
   docs: [{ title: 'DNS for Services and Pods', url: 'https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/' }],
   related: ['service', 'statefulset', 'linux-network'],
 }
@@ -215,7 +234,12 @@ spec:
     { cmd: 'hubble observe --namespace prod --verdict DROPPED', desc: 'Cilium: какие пакеты отброшены политиками.' },
   ] }],
   pitfalls: [{ title: 'После default-deny всё сломалось', severity: 'critical', symptom: 'Таймауты во всех сервисах, включая DNS.', diagnose: ['kubectl get netpol -n prod', 'kubectl exec -it api -- nslookup kubernetes.default'], fix: 'Разрешить DNS-egress, доступ Ingress Controller и Prometheus. Вводите политики постепенно, начиная с audit-режима (Cilium/Calico).' }],
-  checklist: ['Сформулировать сетевую модель Kubernetes.', 'Сравнить Calico, Cilium, Flannel.', 'Написать default-deny и точечные разрешения.', 'Понимать логику И/ИЛИ в from/to.', 'Не забывать DNS при egress-политиках.'],
+  checklist: [
+    'Что такое CNI? Какие CNI-плагины вы знаете и чем они отличаются?',
+    'Могут ли по умолчанию все Pod общаться друг с другом?',
+    'Что такое NetworkPolicy и как запретить лишний трафик?',
+    'Почему после включения egress-политики перестал работать DNS?',
+  ],
   docs: [{ title: 'Network Policies', url: 'https://kubernetes.io/docs/concepts/services-networking/network-policies/' }, { title: 'Cluster Networking', url: 'https://kubernetes.io/docs/concepts/cluster-administration/networking/' }],
   related: ['service', 'pod-security', 'linux-network'],
 }

@@ -222,10 +222,10 @@ export const TOPICS: TopicMeta[] = [
   },
   {
     id: 'gitops',
-    title: 'GitOps и Argo CD',
+    title: 'GitOps: Argo CD и Flux',
     section: 'k8s-delivery',
     level: 'middle',
-    summary: 'Git как источник правды: Argo CD синхронизирует кластер с репозиторием, drift detection, self-heal.',
+    summary: 'Git как источник правды: Argo CD или FluxCD синхронизируют кластер с репозиторием, drift detection, self-heal.',
     tags: ['gitops', 'argocd', 'flux', 'sync'],
   },
   // ── Troubleshooting
@@ -264,6 +264,14 @@ export const TOPICS: TopicMeta[] = [
   },
   // ── Linux
   {
+    id: 'linux-basics',
+    title: 'Linux: процессы, права, диски',
+    section: 'linux',
+    level: 'basic',
+    summary: 'Процессы и сигналы, systemd и journalctl, права доступа, inode, место на диске, load average — вопросы, которые задают всегда.',
+    tags: ['linux', 'systemd', 'signals', 'permissions', 'inode', 'bash'],
+  },
+  {
     id: 'linux-containers',
     title: 'Namespaces и cgroups',
     section: 'linux',
@@ -279,6 +287,58 @@ export const TOPICS: TopicMeta[] = [
     summary: 'ip, ss, dig, curl, tcpdump, iptables — инструменты, без которых не разобраться в сети Kubernetes.',
     tags: ['linux', 'network', 'tcpdump', 'iptables'],
   },
+  // ── Сети
+  {
+    id: 'network-basics',
+    title: 'OSI, TCP/IP, адреса и NAT',
+    section: 'networks',
+    level: 'basic',
+    summary: 'Уровни OSI и TCP/IP, TCP vs UDP, IP-адреса, маски и подсети, приватные сети, NAT, порты и firewall.',
+    tags: ['network', 'osi', 'tcp', 'udp', 'subnet', 'nat', 'cidr'],
+  },
+  {
+    id: 'dns-http-tls',
+    title: 'DNS, HTTP и HTTPS',
+    section: 'networks',
+    level: 'basic',
+    summary: 'Что происходит, когда вы вводите адрес в браузере: DNS-резолвинг, TCP, TLS-рукопожатие, HTTP-запрос и коды ответов.',
+    tags: ['dns', 'http', 'https', 'tls', 'certificates'],
+  },
+  // ── Облака
+  {
+    id: 'cloud-basics',
+    title: 'Облака: модели, VPC и IAM',
+    section: 'cloud',
+    level: 'basic',
+    summary: 'IaaS/PaaS/SaaS, регионы и зоны доступности, VPC и подсети, security groups, IAM, managed Kubernetes и стоимость.',
+    tags: ['cloud', 'aws', 'yandex cloud', 'vpc', 'iam', 'managed'],
+  },
+  // ── IaC
+  {
+    id: 'terraform',
+    title: 'Terraform',
+    section: 'iac',
+    level: 'middle',
+    summary: 'Infrastructure as Code: провайдеры, ресурсы, state и remote backend, plan/apply, модули и окружения.',
+    tags: ['iac', 'terraform', 'opentofu', 'state', 'modules', 'hcl'],
+  },
+  {
+    id: 'ansible',
+    title: 'Ansible',
+    section: 'iac',
+    level: 'middle',
+    summary: 'Настройка серверов по SSH без агентов: inventory, playbook, роли, идемпотентность, переменные и Vault.',
+    tags: ['iac', 'ansible', 'playbook', 'roles', 'configuration management'],
+  },
+  // ── Git
+  {
+    id: 'git',
+    title: 'Git: ветки, merge и rebase',
+    section: 'git',
+    level: 'basic',
+    summary: 'Коммиты и ветки, merge vs rebase, конфликты, cherry-pick, fetch vs pull, GitFlow и trunk-based, merge request.',
+    tags: ['git', 'merge', 'rebase', 'gitflow', 'branching'],
+  },
   // ── CI/CD
   {
     id: 'ci-pipeline',
@@ -287,6 +347,72 @@ export const TOPICS: TopicMeta[] = [
     level: 'middle',
     summary: 'Этапы пайплайна от коммита до production: сборка, тесты, сканирование, публикация образа, деплой.',
     tags: ['ci', 'cd', 'gitlab', 'github actions', 'pipeline'],
+  },
+  {
+    id: 'gitlab-ci',
+    title: 'GitLab CI и self-hosted GitLab',
+    section: 'cicd',
+    level: 'middle',
+    summary: 'Своя инсталляция GitLab, раннеры и executors, .gitlab-ci.yml: stages, rules, артефакты, кэш, environments, переменные.',
+    tags: ['gitlab', 'ci', 'runner', 'self-hosted', 'pipeline'],
+  },
+  {
+    id: 'deploy-strategies',
+    title: 'Стратегии деплоя',
+    section: 'cicd',
+    level: 'middle',
+    summary: 'Recreate, rolling, blue-green, canary, feature flags — как выкатывать без даунтайма и быстро откатываться.',
+    tags: ['deploy', 'canary', 'blue-green', 'rollback', 'zero downtime'],
+  },
+  // ── DevSecOps
+  {
+    id: 'trivy-devsecops',
+    title: 'Trivy и сканирование',
+    section: 'devsecops',
+    level: 'middle',
+    summary: 'Shift-left security: сканирование образов, зависимостей, IaC и секретов в пайплайне; SAST/DAST, SBOM.',
+    tags: ['security', 'trivy', 'cve', 'sast', 'sbom', 'devsecops'],
+  },
+  {
+    id: 'secrets-management',
+    title: 'Управление секретами',
+    section: 'devsecops',
+    level: 'middle',
+    summary: 'Где хранить пароли и токены: переменные CI, Vault, SOPS, External Secrets; ротация и принцип наименьших прав.',
+    tags: ['security', 'secrets', 'vault', 'sops', 'external-secrets'],
+  },
+  // ── Observability
+  {
+    id: 'observability-basics',
+    title: 'Метрики, логи и трейсы',
+    section: 'observability',
+    level: 'basic',
+    summary: 'Три столпа observability, мониторинг vs observability, pull vs push, white/black box, golden signals, перцентили, SLI/SLO/SLA.',
+    tags: ['observability', 'metrics', 'logs', 'traces', 'slo', 'sla'],
+  },
+  {
+    id: 'victoriametrics',
+    title: 'VictoriaMetrics и хранение метрик',
+    section: 'observability',
+    level: 'middle',
+    summary: 'Почему Prometheus не хранит метрики годами: remote_write, VictoriaMetrics single/cluster, vmagent, Thanos и Mimir.',
+    tags: ['victoriametrics', 'prometheus', 'remote_write', 'long-term storage', 'thanos'],
+  },
+  {
+    id: 'tracing',
+    title: 'Трейсинг: OpenTelemetry и Jaeger',
+    section: 'observability',
+    level: 'middle',
+    summary: 'Distributed tracing: trace, span, propagation контекста, OpenTelemetry SDK и Collector, Jaeger и Tempo.',
+    tags: ['tracing', 'jaeger', 'opentelemetry', 'otel', 'span'],
+  },
+  {
+    id: 'incident-management',
+    title: 'Alertmanager и Incident Management',
+    section: 'observability',
+    level: 'middle',
+    summary: 'Хорошие алерты, маршрутизация в Alertmanager, on-call, severity, роли в инциденте, постмортем без поиска виноватых.',
+    tags: ['incident', 'alertmanager', 'on-call', 'postmortem', 'sre'],
   },
 ]
 

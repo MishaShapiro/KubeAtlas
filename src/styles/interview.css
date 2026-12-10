@@ -1,0 +1,252 @@
+/* ---------- Тренажёр собеседований (префикс iv-) ---------- */
+.iv-page {
+  --lvl-junior: var(--sec-cicd);
+  --lvl-middle: var(--accent);
+  --lvl-senior: var(--sec-o11y);
+}
+
+.iv-progress {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+  margin-bottom: 22px;
+}
+.iv-progress-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+.iv-progress-row strong {
+  color: var(--ok);
+}
+.iv-progress-row .btn {
+  margin-left: auto;
+}
+
+.iv-chip-junior {
+  --c: var(--lvl-junior);
+}
+.iv-chip-middle {
+  --c: var(--lvl-middle);
+}
+.iv-chip-senior {
+  --c: var(--lvl-senior);
+}
+.chip .num {
+  font-variant-numeric: tabular-nums;
+}
+
+.iv-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 4px 0 6px;
+}
+.iv-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.iv-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 260px;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--muted);
+}
+.iv-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+  color: var(--accent-strong);
+}
+.iv-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none; /* фокус показывает рамка .iv-search:focus-within */
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+.iv-found {
+  margin: 0 0 14px;
+  font-size: 13px;
+}
+
+/* ---------- Список ---------- */
+.iv-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.iv-card {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  border-left: 3px solid transparent;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 150px;
+}
+.iv-card.is-known {
+  border-left-color: var(--ok);
+}
+.iv-card.is-review {
+  border-left-color: var(--warn);
+}
+.iv-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.iv-level {
+  border-color: color-mix(in srgb, var(--c) 55%, transparent);
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+}
+.iv-level-junior {
+  --c: var(--lvl-junior);
+}
+.iv-level-middle {
+  --c: var(--lvl-middle);
+}
+.iv-level-senior {
+  --c: var(--lvl-senior);
+}
+.iv-status {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+}
+.iv-status-known {
+  color: var(--ok);
+}
+.iv-status-review {
+  color: var(--warn);
+}
+.iv-q {
+  font-size: 17px;
+  line-height: 1.45;
+  font-weight: 600;
+  text-wrap: pretty;
+}
+.iv-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.iv-marks {
+  display: flex;
+  gap: 6px;
+}
+.iv-mark-known[aria-pressed='true'] {
+  background: var(--ok-bg);
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.iv-mark-review[aria-pressed='true'] {
+  background: var(--warn-bg);
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.iv-answer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  animation: iv-reveal 0.2s ease-out;
+}
+.iv-answer .b-p,
+.iv-answer .b-list {
+  max-width: 82ch;
+}
+.iv-topic {
+  justify-self: start;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+@keyframes iv-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* ---------- Карточки ---------- */
+.iv-flash {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 4vw, 32px);
+}
+.iv-flash-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.iv-flash-shuffle {
+  margin-left: auto;
+}
+.iv-flash-shuffle[aria-pressed='true'] {
+  color: var(--accent-strong);
+}
+.iv-flash-q {
+  font-size: clamp(19px, 2.4vw, 24px);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.iv-flash-hint {
+  padding: 18px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  text-align: center;
+}
+.iv-flash-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.iv-keys {
+  text-align: center;
+  font-size: 12px;
+}
+.iv-flash-done {
+  text-align: center;
+  justify-items: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iv-answer {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .iv-card-actions {
+    justify-content: flex-start;
+  }
+  .iv-keys {
+    display: none;
+  }
+}

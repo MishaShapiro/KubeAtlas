@@ -9,6 +9,7 @@ import './styles/content.css'
 import './styles/pages.css'
 import './styles/map.css'
 import './styles/simulator.css'
+import './styles/interview.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

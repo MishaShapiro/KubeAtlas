@@ -55,7 +55,13 @@ spec:
     { title: 'PVC Pending', severity: 'warn', symptom: 'PVC не привязывается, Pod Pending.', diagnose: ['kubectl describe pvc data', 'kubectl get sc'], fix: 'Нет StorageClass по умолчанию, ошибка CSI-драйвера, нет квоты в облаке; при WaitForFirstConsumer PVC ждёт Pod — это нормально.' },
     { title: 'Multi-Attach error', severity: 'critical', symptom: 'Новый Pod не стартует: `Volume is already exclusively attached to one node`.', diagnose: ['kubectl get volumeattachments | grep <pv>', 'kubectl describe pod api'], fix: 'RWO-диск ещё подключён к старой ноде (Pod на мёртвой ноде, rolling update). Для Deployment с RWO используйте `strategy: Recreate` или StatefulSet.' },
   ],
-  checklist: ['Объяснить связь PVC → StorageClass → CSI → PV.', 'Выбрать access mode под задачу.', 'Объяснить reclaimPolicy и его риски.', 'Понимать volumeBindingMode и зоны.', 'Расширить том без пересоздания.'],
+  checklist: [
+    'Как сохранить данные, если Pod пересоздаётся?',
+    'Что такое PV, PVC и StorageClass? Как они связаны?',
+    'Какие access modes бывают (RWO, RWX)?',
+    'Что будет с данными после удаления PVC (reclaimPolicy)?',
+    'Что такое CSI?',
+  ],
   docs: [{ title: 'Persistent Volumes', url: 'https://kubernetes.io/docs/concepts/storage/persistent-volumes/' }, { title: 'Storage Classes', url: 'https://kubernetes.io/docs/concepts/storage/storage-classes/' }],
   related: ['statefulset', 'pod'],
 }
@@ -140,7 +146,13 @@ spec:
     { cmd: 'kubectl rollout restart deploy/api', desc: 'Применить новые значения env.' },
   ] }],
   pitfalls: [{ title: 'Конфиг изменили, а приложение не видит', severity: 'warn', symptom: 'После правки ConfigMap поведение не изменилось.', diagnose: ['kubectl exec api -- printenv LOG_LEVEL', 'kubectl get pod api -o yaml | grep -B2 -A3 subPath'], fix: 'env не обновляются без рестарта; `subPath`-монтирование не обновляется никогда. Используйте хэш конфига в аннотации шаблона (Helm `checksum/config`) или Reloader.' }],
-  checklist: ['Различать ConfigMap и Secret.', 'Подключать через env и файлы, понимать разницу.', 'Объяснить, почему base64 не защита.', 'Знать External Secrets / Sealed Secrets.', 'Обновлять конфигурацию без даунтайма.'],
+  checklist: [
+    'Чем ConfigMap отличается от Secret?',
+    'Как передать конфигурацию в Pod: через переменные или файлы? В чём разница?',
+    'Безопасно ли хранить Secret в Kubernetes? base64 — это шифрование?',
+    'Как обновить конфигурацию приложения без пересборки образа?',
+    'Как хранить секреты в Git для GitOps?',
+  ],
   docs: [{ title: 'ConfigMaps', url: 'https://kubernetes.io/docs/concepts/configuration/configmap/' }, { title: 'Secrets good practices', url: 'https://kubernetes.io/docs/concepts/security/secrets-good-practices/' }],
   related: ['pod', 'rbac', 'helm', 'gitops'],
 }
@@ -189,7 +201,12 @@ livenessProbe:
     { title: 'Рестарты под нагрузкой', severity: 'critical', symptom: 'В пик RESTARTS растут, `Liveness probe failed: timeout`.', diagnose: ['kubectl describe pod api | grep Unhealthy', 'kubectl top pod api'], fix: 'Увеличить timeoutSeconds/failureThreshold, вынести health-эндпоинт в отдельный лёгкий поток, проверить CPU-троттлинг.' },
     { title: 'Медленный старт убивается', severity: 'warn', symptom: 'Приложение не успевает стартовать, CrashLoopBackOff.', diagnose: ['kubectl logs api --previous'], fix: 'Добавить startupProbe вместо большого initialDelaySeconds у liveness.' },
   ],
-  checklist: ['Объяснить разницу трёх probes.', 'Знать, что readiness не перезапускает контейнер.', 'Не проверять внешние зависимости в liveness.', 'Рассчитать время старта через startupProbe.', 'Подобрать timeouts под реальную нагрузку.'],
+  checklist: [
+    'Чем readinessProbe отличается от livenessProbe? А startupProbe?',
+    'Что будет, если падает readinessProbe? А livenessProbe?',
+    'Почему не стоит проверять базу данных в livenessProbe?',
+    'Какие типы проверок бывают (HTTP, TCP, exec)?',
+  ],
   docs: [{ title: 'Liveness, Readiness, Startup Probes', url: 'https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/' }],
   related: ['pod', 'service', 'deployment', 'kubelet'],
 }
@@ -258,7 +275,13 @@ spec:
     { title: 'CPU throttling', severity: 'warn', symptom: 'Высокая latency при невысоком среднем CPU.', diagnose: ['# PromQL', 'rate(container_cpu_cfs_throttled_periods_total[5m]) / rate(container_cpu_cfs_periods_total[5m])'], fix: 'Убрать или поднять CPU limit; для многопоточных рантаймов (Go, JVM) выставить число потоков по CPU (GOMAXPROCS, automaxprocs).' },
     { title: 'OOMKilled', severity: 'critical', symptom: 'Exit code 137, `reason: OOMKilled`.', diagnose: ['kubectl describe pod api | grep -A4 "Last State"', 'kubectl top pod api --containers'], fix: 'Поднять limit по факту пиков, найти утечку, согласовать heap рантайма с limit.' },
   ],
-  checklist: ['Объяснить разницу requests и limits для CPU и памяти.', 'Назвать QoS-классы и порядок выселения.', 'Обнаружить CPU throttling.', 'Настроить LimitRange и ResourceQuota.', 'Подобрать requests по реальным метрикам.'],
+  checklist: [
+    'Чем requests отличаются от limits?',
+    'Что будет, если контейнер превысит limit по памяти? А по CPU?',
+    'Что такое QoS-классы в Kubernetes?',
+    'Что такое OOMKilled и как с ним бороться?',
+    'Что такое LimitRange и ResourceQuota?',
+  ],
   docs: [{ title: 'Resource Management', url: 'https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/' }, { title: 'Pod QoS', url: 'https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/' }],
   related: ['scheduler', 'autoscaling', 'linux-containers', 'monitoring'],
 }

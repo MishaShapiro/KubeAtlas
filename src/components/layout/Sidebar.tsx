@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Link, useRouter } from '../../app/router'
 import { useProgress } from '../../app/progress'
-import { GROUP_TITLES, SECTIONS } from '../../content/sections'
+import { GROUP_ORDER, GROUP_TITLES, SECTIONS } from '../../content/sections'
 import { TOPIC_BY_ID, topicsOfSection } from '../../content/meta'
 import { preloadTopic } from '../../content/loadTopics'
-import type { SectionGroup, SectionId } from '../../content/types'
+import type { SectionId } from '../../content/types'
 import { Icon, type IconName } from '../ui/Icon'
 
 const NAV: { to: string; label: string; icon: IconName; match: (p: string) => boolean }[] = [
@@ -12,10 +12,9 @@ const NAV: { to: string; label: string; icon: IconName; match: (p: string) => bo
   { to: '/map', label: 'Карта кластера', icon: 'map', match: (p) => p.startsWith('/map') },
   { to: '/sim', label: 'Симулятор запросов', icon: 'sim', match: (p) => p.startsWith('/sim') },
   { to: '/roadmap', label: 'Roadmap', icon: 'route', match: (p) => p.startsWith('/roadmap') },
+  { to: '/interview', label: 'Тренажёр собеседований', icon: 'quiz', match: (p) => p.startsWith('/interview') },
   { to: '/topics', label: 'Справочник', icon: 'book', match: (p) => p.startsWith('/topics') },
 ]
-
-const GROUP_ORDER: SectionGroup[] = ['kubernetes', 'containers', 'foundation', 'delivery']
 
 export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { location } = useRouter()

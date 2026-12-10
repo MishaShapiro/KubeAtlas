@@ -11,6 +11,7 @@ const ClusterMapPage = lazy(() => import('../features/cluster-map/ClusterMapPage
 const SimulatorIndex = lazy(() => import('../features/simulator/SimulatorIndex'))
 const SimulatorPage = lazy(() => import('../features/simulator/SimulatorPage'))
 const RoadmapPage = lazy(() => import('../features/roadmap/RoadmapPage'))
+const InterviewPage = lazy(() => import('../features/interview/InterviewPage'))
 
 function Routes() {
   const { location } = useRouter()
@@ -29,6 +30,8 @@ function Routes() {
       return second ? <SimulatorPage key={second} id={second} /> : <SimulatorIndex key="sim" />
     case 'roadmap':
       return <RoadmapPage key="roadmap" />
+    case 'interview':
+      return <InterviewPage key="interview" />
     default:
       return <NotFound />
   }

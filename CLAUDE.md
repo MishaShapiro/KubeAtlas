@@ -2,10 +2,16 @@
 
 Сайт для изучения Kubernetes и DevOps на уровне **Middle DevOps Engineer**. Пользователь кликает на модули
 (компоненты кластера, Docker, CI/CD), получает теорию, YAML, команды с объяснениями, типичные ошибки,
-проходит roadmap и смотрит пошаговые симуляции запросов (`kubectl apply`, путь HTTP-запроса, rolling update…).
+проходит roadmap, смотрит пошаговые симуляции запросов (`kubectl apply`, путь HTTP-запроса, rolling update…)
+и тренируется в **тренажёре собеседований** (`/interview`: вопрос → скрытый ответ → самооценка «Знаю/Повторить»).
+
+Разделы сгруппированы по трём частям DevOps + Kubernetes: **Kubernetes**, **Инфраструктура** (Linux, сети, облака,
+Docker, IaC), **Процессы** (Git, CI/CD, GitOps, DevSecOps), **Мониторинг** (Prometheus/Grafana, observability,
+инциденты). Порядок групп — `GROUP_ORDER` в `sections.ts`.
 
 Источник содержания — переписка с ChatGPT в `_source/Создать схему Kubernetes*.html` (4 файла, папка в .gitignore; формат подробного
-разбора темы взят из разбора Pod в 4-м файле). Референс интерактива — https://protocol-explorer-alpha.vercel.app/
+разбора темы взят из разбора Pod в 4-м файле). Вопросы тренажёра — из `Вопросы_технического_собеседования.xlsx`
+в корне (только вопросы; ответы написаны в атласе). Таблица в git не попадает (`*.xlsx` в .gitignore). Референс интерактива — https://protocol-explorer-alpha.vercel.app/
 (сцена с узлами и «летящими» пакетами, Play/Pause/шаги/скорость, вид «схема / sequence», инспектор пакета).
 
 ## Команды
@@ -43,6 +49,7 @@ src/
     topic/        страница темы (оглавление, YAML, команды, проблемы, чек-лист, лабораторная)
     simulator/    симулятор запросов (сцена, sequence-диаграмма, инспектор, контролы, хоткеи)
     roadmap/      roadmap с прогрессом
+    interview/    тренажёр собеседований (список / карточки, фильтры в URL, хоткеи Space ←/→ 1/2)
     diagrams/     SVG-иллюстрации, на которые ссылаются блоки контента
   content/
     types.ts      схема контента (Topic, Block, Flow, RoadmapStage…)
@@ -52,6 +59,7 @@ src/
     flows/*.ts    сценарии симулятора
     flowsMeta.ts  лёгкий индекс сценариев (для поиска и главной)
     roadmap.ts    этапы обучения
+    interview/    вопросы тренажёра: junior.ts, middle.ts, senior.ts + index.ts (уровни, категории) — грузятся только со страницей
     clusterMap.ts элементы карты кластера и связи
     validate.ts   проверка ссылочной целостности контента
   styles/         tokens.css (цвета/отступы/тема), base.css, view-transitions.css, по файлу на фичу
@@ -63,6 +71,9 @@ src/
 - `TopicBody` — `sections: { id, title, blocks: Block[] }[]`, `commands`, `pitfalls`, `checklist`, `lab`, `docs`, `related`.
 - `Block` — размеченное объединение: `p | list | callout | code | table | steps | diagram | compare`.
   `code` может иметь `explain: { line|key, text }[]` — построчный разбор YAML/команд.
+- `InterviewQuestion` — `id` (`j-12`/`m-40`/`s-7`, ключ прогресса — не менять), `cat`, `q`, `a: string[]` (абзацы; `- ` — пункт
+  списка), опционально `code` и `topic` (ссылка на тему атласа, проверяется `validate`).
+- `checklist` темы — это **вопросы с собеседования** (общие, «как реально спрашивают»), а не узкотехнические пункты.
 - `Flow` — `actors` (узлы сцены с координатами) + `steps` (`from`, `to`, `kind`, `title`, `text`, `payload`, `fields`).
 
 **Чтобы добавить тему:** запись в `meta.ts` → тело в `content/topics/...` (бандл раздела, см. `Section.bundle`) →
